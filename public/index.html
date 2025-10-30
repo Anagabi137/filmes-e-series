@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Filmes e Séries</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h3>Lista dos Melhores Filmes</h3>
+    <h1>🎬<br>Meus Filmes e Séries Favoritos</h1>
+
+    <ul id="lista-filmes"></ul>
+
+    <h2>Adicionar Novo Filme/Série</h2>
+    <form id="form-filme">
+      <input type="text" id="titulo" placeholder="Qual é o nome?" required>
+      <input type="text" id="genero" placeholder="Qual é o gênero?" required>
+      <input type="number" id="ano" placeholder="Em que ano foi lançado?" required>
+      <button type="submit">Adicionar ao Catálogo</button>
+    </form>
+  </div>
+
+  <script>
+    async function carregarFilmes() {
+      const res = await fetch('/api/series');
+      const filmes = await res.json();
+      const lista = document.getElementById('lista-filmes');
+      lista.innerHTML = '';
+      filmes.forEach(f => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${f.titulo}</strong> (${f.ano}) - <em>${f.genero}</em>`;
+        li.addEventListener('click', () => {
+          if (li.querySelector('.delete-btn')) {
+            li.querySelector('.delete-btn').remove();
+          } else {
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = 'Deletar';
+            deleteBtn.onclick = () => deletarSerie(f.id);
+            li.appendChild(deleteBtn);
+          }
+        });
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('form-filme').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById('titulo').value;
+      const genero = document.getElementById('genero').value;
+      const ano = parseInt(document.getElementById('ano').value);
+
+      await fetch('/api/series', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titulo, genero, ano })
+      });
+
+      document.getElementById('form-filme').reset();
+      carregarFilmes();
+    });
+
+    carregarFilmes();
+  </script>
+</body>
+</html>
